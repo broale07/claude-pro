@@ -22,12 +22,12 @@ type Shot = {
 
 // Shot list, authored in original-video time so it follows the retime.
 const shots: Shot[] = [
-  {t0: 0.0, t1: 0.6, s: [1.0, 1.04], fx: [0.5, 0.5], fy: [0.8, 0.8], ease: 'inout'}, // empty room
-  {t0: 0.6, t1: 3.4, s: [1.0, 1.12], fx: [0.5, 0.5], fy: [0.3, 0.3], ease: 'inout'}, // wide, slow push-in (intro + bulb)
-  {t0: 3.4, t1: 6.0, s: [1.25, 1.4], fx: [0.5, 0.5], fy: [0.31, 0.31], ease: 'inout'}, // medium close, slow push
-  {t0: 6.0, t1: 7.95, s: [1.0, 1.1], fx: [0.5, 0.5], fy: [0.4, 0.35], ease: 'inout'}, // back to wide for line 2
-  {t0: 7.95, t1: 9.0, s: [1.3, 1.3], fx: [0.55, 0.55], fy: [0.4, 0.4], ease: 'lin'}, // "serious business" + flask
-  {t0: 9.0, t1: 10.0, s: [1.3, 1.6], fx: [0.5, 0.5], fy: [0.31, 0.31], ease: 'inout'}, // slow push on glasses
+  {t0: 0.0, t1: 0.6, s: [1.0, 1.03], fx: [0.5, 0.5], fy: [0.8, 0.8], ease: 'inout'}, // empty room
+  {t0: 0.6, t1: 3.4, s: [1.0, 1.05], fx: [0.5, 0.5], fy: [0.5, 0.4], ease: 'inout'}, // wide, full body + bulb
+  {t0: 3.4, t1: 6.0, s: [1.1, 1.18], fx: [0.5, 0.5], fy: [0.4, 0.33], ease: 'inout'}, // medium, gentle push
+  {t0: 6.0, t1: 7.95, s: [1.0, 1.05], fx: [0.5, 0.5], fy: [0.55, 0.5], ease: 'inout'}, // wide for line 2
+  {t0: 7.95, t1: 9.0, s: [1.12, 1.12], fx: [0.6, 0.6], fy: [0.5, 0.5], ease: 'lin'}, // flask side
+  {t0: 9.0, t1: 10.0, s: [1.1, 1.22], fx: [0.5, 0.5], fy: [0.36, 0.32], ease: 'inout'}, // soft push on smirk
 ];
 
 const easeFns: Record<string, (x: number) => number> = {
