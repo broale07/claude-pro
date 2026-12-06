@@ -1,5 +1,6 @@
 import {delayRender, continueRender, AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, interpolate, Easing, spring, random} from 'remotion';
 import env from './env.json';
+import {Baron, kf} from './Baron';
 
 const fontFamily = 'PermMarker';
 const face = new FontFace(fontFamily, `url(${staticFile('PermanentMarker.woff2')})`);
@@ -80,7 +81,7 @@ export const Intro = () => {
   const dismiss = interpolate(t, [T.everyone - 0.1, T.everyone + 0.3, 8.9, 9.15], [0, 1, 1, 0], {...clamp, easing: eio});
   const bow = interpolate(t, [T.bow, T.bow + 0.12, T.bow + 0.9], [0, 1, 0.35], {...clamp, easing: eo});
   const shake = t > T.bow && t < T.bow + 0.4 ? Math.sin((t - T.bow) * 110) * 10 * (1 - (t - T.bow) / 0.4) : 0;
-  const rot = -1.6 * behold + 1.0 * baron + 2.4 * dismiss - 0.8 * bow + Math.sin(t * 2.2) * 0.35;
+  const rot = -1.2 * behold + 1.0 * baron + 2.4 * dismiss - 0.8 * bow + Math.sin(t * 2.2) * 0.35;
   const sc = 1 + 0.045 * behold + 0.03 * baron - 0.025 * dismiss + 0.05 * bow + 0.016 * e;
   const sy = 1 + 0.02 * e;
   const ty = -8 * e + 4 * dismiss;
@@ -91,6 +92,17 @@ export const Intro = () => {
 
   // ---- boil filter seed (chalk line wobble) ----
   const seed = Math.floor(f / 3) % 5;
+
+  // ---- rig drivers ----
+  const enter = spring({frame: f - 1, fps: FPS, config: {damping: 9, stiffness: 120, mass: 0.7}});
+  const enterY = (1 - Math.min(enter, 1.2)) * 420;
+  const enterSx = 1 - (1 - Math.min(enter, 1)) * 0.25;
+  const enterSy = 1 + (1 - Math.min(enter, 1)) * 0.35;
+  const blinkPhase = (t % 2.6);
+  const blink = blinkPhase > 2.45 ? Math.sin(((blinkPhase - 2.45) / 0.15) * Math.PI) : 0;
+  const brow = Math.max(behold, baron * 0.6, pop(T.most, 0.7), bow);
+  const headRot = -3 * behold + 2 * baron + 4 * dismiss - 2 * bow + Math.sin(t * 2.3) * 1.2 + e * 2.5 - 2;
+  const headY = -10 * e - 8 * behold + 6 * bow;
 
   // ---- title ----
   const titleReveal = interpolate(t, [2.45, 3.7], [100, 0], {...clamp, easing: eio});
@@ -107,6 +119,10 @@ export const Intro = () => {
             <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed={seed} result="n" />
             <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
           </filter>
+          <filter id="smudge" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.004 0.012" numOctaves="3" seed="7" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -0.9" />
+          </filter>
           <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed={seed} result="n" />
             <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d" />
@@ -118,12 +134,18 @@ export const Intro = () => {
       </svg>
       <AbsoluteFill style={{opacity: fadeIn * fadeOut}}>
         <AbsoluteFill style={{transform: `translateX(${camX + shake}px) scale(${cam})`, transformOrigin: '45% 40%'}}>
-          {/* board + character with line boil; character group pivots at his feet */}
-          <AbsoluteFill style={{filter: 'url(#boil)'}}>
-            <AbsoluteFill style={{transformOrigin: '45% 96%', transform: `translateY(${ty}px) rotate(${rot}deg) scale(${sc / (1 + 0.0 * sy)}, ${sc * sy})`}}>
-              <Img src={staticFile('baron.png')} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-            </AbsoluteFill>
+          {/* chalkboard background */}
+          <AbsoluteFill style={{background: 'radial-gradient(ellipse at 40% 45%, #2f5a48 0%, #24493a 55%, #18322a 100%)'}} />
+          <AbsoluteFill style={{filter: 'url(#smudge)', opacity: 0.16}}>
+            <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.10) 35%, transparent 50%, rgba(255,255,255,0.07) 70%, transparent 85%)'}} />
           </AbsoluteFill>
+          <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 56, background: 'linear-gradient(#7a5a3a, #5a3f27)', borderTop: '6px solid #3a2818'}} />
+          <div style={{position: 'absolute', left: 1500, bottom: 56, width: 90, height: 14, borderRadius: 4, background: '#f3efe0'}} />
+          <div style={{position: 'absolute', left: 1620, bottom: 56, width: 130, height: 34, borderRadius: 6, background: '#c0392b', border: '4px solid #8e2a20'}} />
+          <svg viewBox="0 0 800 1000" style={{position: 'absolute', left: 250, top: 70, width: 800 * 1.0, height: 1000 * 1.0, overflow: 'visible', filter: 'url(#chalk)',
+            transformOrigin: '400px 960px', transform: `translate(${shake}px, ${enterY}px) scale(${enterSx * sc}, ${enterSy * sc * sy}) rotate(${rot * 0.5}deg)`}}>
+            <Baron t={t} e={e} blink={blink} brow={brow} headRot={headRot} headY={headY} />
+          </svg>
           <Doodles t={t} />
           {/* title */}
           <div style={{position: 'absolute', left: 1230, top: 170, width: 660, transform: 'rotate(-4deg)', clipPath: `inset(0 ${titleReveal}% 0 0)`, opacity: 1 - titleOut, filter: 'url(#chalk)'}}>
